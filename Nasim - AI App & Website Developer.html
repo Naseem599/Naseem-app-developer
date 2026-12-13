@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nasim | AI App & Website Developer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for 3D Sculptural Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        neu: {
+                            base: '#e6ebf1',
+                            light: '#ffffff',
+                            dark: '#c5cdd8',
+                            text: '#1e293b',
+                            muted: '#64748b',
+                            accent: '#4f46e5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* White Neumorphism (Soft UI) Core System */
+        :root {
+            --bg-base: #e6ebf1;
+            --shadow-light: #ffffff;
+            --shadow-dark: #c4ccd7;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: #1e293b;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: auto;
+        }
+
+        /* Raised Extruded Neumorphic Surface */
+        .neu-card {
+            background: rgba(230, 235, 241, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 
+                10px 10px 22px var(--shadow-dark), 
+                -10px -10px 22px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
+        }
+
+        .neu-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                13px 13px 26px var(--shadow-dark), 
+                -13px -13px 26px var(--shadow-light);
+        }
+
+        /* Inset / Pressed Neumorphic Well */
+        .neu-inset {
+            background: #e6ebf1;
+            box-shadow: 
+                inset 6px 6px 12px var(--shadow-dark), 
+                inset -6px -6px 12px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* Circular Icon Well */
+        .neu-icon-well {
+            background: linear-gradient(145deg, #edf2f7, #dde3eb);
+            box-shadow: 
+                6px 6px 12px var(--shadow-dark), 
+                -6px -6px 12px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        /* Tactile Neumorphic Button */
+        .neu-btn {
+            background: linear-gradient(145deg, #eef2f7, #dce2ea);
+            box-shadow: 
+                7px 7px 14px var(--shadow-dark), 
+                -7px -7px 14px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+            user-select: none;
+        }
+
+        .neu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                9px 9px 18px var(--shadow-dark), 
+                -9px -9px 18px var(--shadow-light);
+        }
+
+        .neu-btn:active, .neu-btn.active-press {
+            transform: translateY(1px) scale(0.985);
+            box-shadow: 
+                inset 5px 5px 10px var(--shadow-dark), 
+                inset -5px -5px 10px var(--shadow-light);
+        }
+
+        /* Primary Indigo Accent Soft Button */
+        .neu-btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            box-shadow: 
+                7px 7px 15px rgba(79, 70, 229, 0.28), 
+                -6px -6px 14px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .neu-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                9px 9px 20px rgba(79, 70, 229, 0.38), 
+                -7px -7px 16px var(--shadow-light);
+        }
+
+        .neu-btn-primary:active {
+            transform: translateY(1px) scale(0.985);
+            box-shadow: inset 4px 4px 10px rgba(30, 27, 75, 0.4);
+        }
+
+        /* Subtle Pulse Dot */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.65; }
+        }
+        .status-pulse {
+            animation: softPulse 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- 3D Three.js White Sculptural Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Floating Neumorphic Top Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-40 px-4 py-3.5 pointer-events-none">
+        <nav class="max-w-5xl mx-auto neu-card rounded-2xl px-5 py-3 flex items-center justify-between pointer-events-auto">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl neu-btn-primary flex items-center justify-center font-display font-extrabold text-xl">
+                    N
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-lg tracking-tight text-slate-800 block leading-none">
+                        NASIM<span class="text-indigo-600">.AI</span>
+                    </span>
+                    <span class="text-[11px] font-medium text-slate-500">Soft UI & 3D Studio</span>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
+                <a href="#profile" class="hover:text-indigo-600 transition-colors">Introduction</a>
+                <a href="#services" class="hover:text-indigo-600 transition-colors">Services</a>
+                <a href="#contact" class="hover:text-indigo-600 transition-colors">Contact</a>
+            </div>
+
+            <!-- Tactile Call Pill -->
+            <a href="tel:+917241118165" class="neu-btn px-4 py-2.5 rounded-xl flex items-center gap-2 text-indigo-600 font-bold text-xs sm:text-sm">
+                <i class="fa-solid fa-phone"></i>
+                <span>7241118165</span>
+            </a>
+        </nav>
+    </header>
+
+    <!-- Main Content Wrapper -->
+    <main class="relative z-10 pt-28 pb-16 px-4 sm:px-6 max-w-5xl mx-auto space-y-16 sm:space-y-24 pointer-events-none">
+
+        <!-- 1. HERO / PROFILE CARD -->
+        <section id="profile" class="pt-4 sm:pt-8 flex flex-col items-center">
+            <div class="neu-card rounded-[2rem] p-7 sm:p-11 w-full max-w-3xl text-center pointer-events-auto">
+                
+                <!-- 3D Emblem Avatar + Status Pill -->
+                <div class="flex flex-col items-center mb-6">
+                    <div class="w-24 h-24 rounded-full neu-icon-well p-2 mb-4 flex items-center justify-center relative">
+                        <div class="w-full h-full rounded-full neu-btn-primary flex items-center justify-center font-display font-extrabold text-4xl shadow-inner">
+                            N
+                        </div>
+                        <span class="absolute -bottom-1 -right-1 px-2.5 py-0.5 rounded-full bg-white text-indigo-600 font-display font-bold text-[10px] shadow-md border border-slate-100">
+                            AI DEV
+                        </span>
+                    </div>
+
+                    <!-- Status Pill -->
+                    <div class="neu-inset px-4 py-1.5 rounded-full inline-flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 status-pulse"></span>
+                        <span class="text-xs font-semibold text-slate-700 tracking-wide">
+                            Available for AI Projects
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Main Title & Subtitle -->
+                <h1 class="font-display text-4xl sm:text-6xl font-extrabold text-slate-800 tracking-tight mb-2">
+                    Nasim
+                </h1>
+                <p class="font-display text-lg sm:text-2xl font-bold text-indigo-600 mb-6">
+                    AI App & Website Developer
+                </p>
+
+                <!-- Hinglish Introduction Well -->
+                <div class="neu-inset rounded-2xl p-5 sm:p-7 mb-8 text-left sm:text-center">
+                    <p class="text-slate-700 text-base sm:text-lg leading-relaxed font-medium">
+                        "Namaste! Main <strong class="text-slate-900 font-bold">Nasim</strong> hoon. Main <span class="text-indigo-600 font-semibold">AI</span> ki madad se modern <strong class="text-slate-900">Mobile Apps</strong> aur <strong class="text-slate-900">3D Websites</strong> banata hoon. Agar aapko apne business, shop, ya personal brand ke liye koi bhi App ya Website banwani ho, toh niche diye gaye number par mujhe direct contact karein."
+                    </p>
+                </div>
+
+                <!-- Hero Tactile Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="tel:+917241118165" class="neu-btn-primary w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-phone-volume"></i>
+                        <span>Call Now: 7241118165</span>
+                    </a>
+                    <a href="https://wa.me/917241118165?text=Hello%20Nasim,%20mujhe%20app/website%20banwani%20hai" target="_blank" rel="noopener noreferrer" class="neu-btn w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-base text-emerald-600 flex items-center justify-center gap-3">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                        <span>WhatsApp Karein</span>
+                    </a>
+                </div>
+
+                <!-- Subtle 3D Touch Hint -->
+                <p class="mt-6 text-xs font-medium text-slate-500 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cube text-indigo-500"></i>
+                    <span>Background mein 3D model ko touch ya drag karke ghumayein</span>
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. SERVICES GRID (Neumorphic Raised Cards) -->
+        <section id="services" class="pointer-events-auto space-y-8">
+            <div class="text-center max-w-xl mx-auto">
+                <span class="neu-inset px-4 py-1.5 rounded-full text-xs font-bold text-indigo-600 uppercase tracking-wider">
+                    What I Build
+                </span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-800 mt-4">
+                    Meri AI Development Services
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Fast, clean aur modern digital solutions jo aapke business ko grow karne mein madad karte hain.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                <!-- Service Card 1 -->
+                <div class="neu-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl neu-icon-well flex items-center justify-center text-indigo-600 text-2xl mb-6">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-800 mb-2">
+                            AI Mobile Apps
+                        </h3>
+                        <p class="text-xs font-semibold text-indigo-600 mb-3">
+                            Android & Web Apps
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Aapke startup, shop ya service ke liye smooth aur user-friendly Android aur Web Apps jo har smartphone par fast chalti hain.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-300/60 flex items-center justify-between text-xs font-bold text-slate-700">
+                        <span>Custom App Design</span>
+                        <i class="fa-solid fa-arrow-right text-indigo-600"></i>
+                    </div>
+                </div>
+
+                <!-- Service Card 2 -->
+                <div class="neu-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl neu-icon-well flex items-center justify-center text-indigo-600 text-2xl mb-6">
+                            <i class="fa-solid fa-cubes"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-800 mb-2">
+                            3D & Modern Websites
+                        </h3>
+                        <p class="text-xs font-semibold text-indigo-600 mb-3">
+                            Interactive & Fast
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Premium White Neumorphism, 3D animations aur responsive layout ke saath websites jo visitors par shandaar impression chhodti hain.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-300/60 flex items-center justify-between text-xs font-bold text-slate-700">
+                        <span>100% Mobile Friendly</span>
+                        <i class="fa-solid fa-arrow-right text-indigo-600"></i>
+                    </div>
+                </div>
+
+                <!-- Service Card 3 -->
+                <div class="neu-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl neu-icon-well flex items-center justify-center text-indigo-600 text-2xl mb-6">
+                            <i class="fa-solid fa-briefcase"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-800 mb-2">
+                            Business & Custom Solutions
+                        </h3>
+                        <p class="text-xs font-semibold text-indigo-600 mb-3">
+                            Shop, Portfolio & AI Tools
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Apni dukaan, agency ya personal brand ko online le jayein. Booking systems, digital catalogs aur AI-powered tools banwayein.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-300/60 flex items-center justify-between text-xs font-bold text-slate-700">
+                        <span>Quick Delivery</span>
+                        <i class="fa-solid fa-arrow-right text-indigo-600"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DIRECT CONTACT CARD -->
+        <section id="contact" class="pointer-events-auto">
+            <div class="neu-card rounded-[2rem] p-7 sm:p-12 text-center max-w-3xl mx-auto">
+                <span class="neu-inset px-4 py-1.5 rounded-full text-xs font-bold text-indigo-600 uppercase tracking-wider">
+                    Direct Contact
+                </span>
+
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-800 mt-4 mb-3">
+                    Apna App ya Website Banwayein
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto mb-8">
+                    Project discussion, quotation ya kisi bhi inquiry ke liye mujhe seedha call ya WhatsApp message karein:
+                </p>
+
+                <!-- Prominent Recessed Phone Number Display -->
+                <div class="neu-inset rounded-2xl p-5 sm:p-6 max-w-md mx-auto mb-8 flex flex-col items-center justify-center">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1">
+                        Nasim — Direct Number
+                    </span>
+                    <div class="font-display text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-wider select-all">
+                        7241118165
+                    </div>
+                </div>
+
+                <!-- 3 Tactile Action Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+                    <!-- Call Now -->
+                    <a href="tel:+917241118165" class="neu-btn-primary py-4 px-5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-phone"></i>
+                        <span>Call Now</span>
+                    </a>
+
+                    <!-- WhatsApp Karein -->
+                    <a href="https://wa.me/917241118165?text=Hello%20Nasim,%20mujhe%20app/website%20banwani%20hai" target="_blank" rel="noopener noreferrer" class="neu-btn py-4 px-5 rounded-2xl font-bold text-sm sm:text-base text-emerald-600 flex items-center justify-center gap-2.5">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                        <span>WhatsApp Karein</span>
+                    </a>
+
+                    <!-- Copy Number -->
+                    <button onclick="copyPhoneNumber()" id="copy-btn" class="neu-btn py-4 px-5 rounded-2xl font-bold text-sm sm:text-base text-slate-700 flex items-center justify-center gap-2.5 cursor-pointer">
+                        <i class="fa-regular fa-copy text-indigo-600"></i>
+                        <span id="copy-btn-label">Copy Number</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 4. FOOTER WITH INTERACTIVE 3D SPEED CONTROL -->
+    <footer class="relative z-10 px-4 pb-8 pt-4 pointer-events-none">
+        <div class="max-w-5xl mx-auto neu-card rounded-2xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 pointer-events-auto">
+            <div class="text-center sm:text-left">
+                <p class="font-display font-bold text-sm text-slate-800">
+                    Made with AI by <span class="text-indigo-600">Nasim</span>
+                </p>
+                <p class="text-xs text-slate-500">
+                    Contact: 7241118165 • AI App & Website Developer
+                </p>
+            </div>
+
+            <!-- Interactive 3D Speed / Rotation Control -->
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-500 mr-1">3D Motion:</span>
+                <button onclick="setRotationSpeed('slow')" id="speed-slow" class="neu-btn px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-600 active-press cursor-pointer">
+                    Smooth
+                </button>
+                <button onclick="setRotationSpeed('fast')" id="speed-fast" class="neu-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 cursor-pointer">
+                    Turbo
+                </button>
+                <button onclick="setRotationSpeed('pause')" id="speed-pause" class="neu-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 cursor-pointer">
+                    Pause
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Instant Toast Confirmation (No alert() used) -->
+    <div id="copy-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="neu-card bg-white/95 px-6 py-3 rounded-2xl flex items-center gap-3 border border-indigo-200">
+            <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <span class="font-display font-bold text-sm text-slate-800">Number Copied! <span class="text-indigo-600">(7241118165)</span></span>
+        </div>
+    </div>
+
+    <!-- JavaScript: Clipboard & Ceramic-White 3D Sculptural Scene -->
+    <script>
+        // 1. Tactile Copy Number Function
+        function copyPhoneNumber() {
+            const number = "7241118165";
+            const tempInput = document.createElement("input");
+            tempInput.value = number;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand("copy");
+                showCopyConfirmation();
+            } catch (err) {
+                console.error("Failed to copy number", err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function showCopyConfirmation() {
+            const toast = document.getElementById("copy-toast");
+            const btnLabel = document.getElementById("copy-btn-label");
+
+            toast.classList.remove("opacity-0", "translate-y-4");
+            toast.classList.add("opacity-100", "translate-y-0");
+            btnLabel.innerText = "Number Copied!";
+
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-4");
+                toast.classList.remove("opacity-100", "translate-y-0");
+                btnLabel.innerText = "Copy Number";
+            }, 2500);
+        }
+
+        // 2. 3D Rotation Speed State Control
+        let rotationMultiplier = 1.0;
+
+        function setRotationSpeed(mode) {
+            const buttons = ['slow', 'fast', 'pause'];
+            buttons.forEach(b => {
+                const el = document.getElementById('speed-' + b);
+                el.classList.remove('active-press', 'text-indigo-600');
+                el.classList.add('text-slate-600');
+            });
+
+            const activeBtn = document.getElementById('speed-' + mode);
+            activeBtn.classList.add('active-press', 'text-indigo-600');
+            activeBtn.classList.remove('text-slate-600');
+
+            if (mode === 'slow') rotationMultiplier = 1.0;
+            if (mode === 'fast') rotationMultiplier = 3.2;
+            if (mode === 'pause') rotationMultiplier = 0.0;
+        }
+
+        // 3. Three.js Ceramic-White & Pearl 3D Sculptural Background
+        window.onload = function() {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xe6ebf1);
+            scene.fog = new THREE.FogExp2(0xe6ebf1, 0.025);
+
+            const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 16;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+            container.appendChild(renderer.domElement);
+
+            // Studio Lighting Setup for Soft White Neumorphic Sculpture
+            const ambientLight = new THREE.HemisphereLight(0xffffff, 0xc4ccd7, 1.15);
+            scene.add(ambientLight);
+
+            // Top-Left Key Light (Matches Neumorphic Light Source)
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
+            keyLight.position.set(-10, 12, 12);
+            scene.add(keyLight);
+
+            // Subtle Indigo Rim Highlight
+            const indigoRim = new THREE.PointLight(0x6366f1, 1.4, 40);
+            indigoRim.position.set(10, -8, 8);
+            scene.add(indigoRim);
+
+            // Soft Sky Fill Light
+            const softFill = new THREE.PointLight(0xe0e7ff, 1.0, 40);
+            softFill.position.set(-8, -10, 6);
+            scene.add(softFill);
+
+            // Sculptural Centerpiece Group
+            const sculptureGroup = new THREE.Group();
+            scene.add(sculptureGroup);
+
+            // Glossy Ceramic White Material
+            const ceramicMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0xf8fafc,
+                roughness: 0.18,
+                metalness: 0.05,
+                clearcoat: 0.85,
+                clearcoatRoughness: 0.12
+            });
+
+            // Smooth Torus Knot Centerpiece
+            const knotGeo = new THREE.TorusKnotGeometry(3.1, 0.88, 160, 28, 2, 3);
+            const knotMesh = new THREE.Mesh(knotGeo, ceramicMaterial);
+            sculptureGroup.add(knotMesh);
+
+            // Subtle Silver/Indigo Accent Ring Orbiting Sculpture
+            const ringGeo = new THREE.TorusGeometry(5.4, 0.08, 24, 120);
+            const ringMat = new THREE.MeshStandardMaterial({
+                color: 0x818cf8,
+                roughness: 0.25,
+                metalness: 0.3
+            });
+            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+            ringMesh.rotation.x = Math.PI / 2.6;
+            ringMesh.rotation.y = Math.PI / 6;
+            sculptureGroup.add(ringMesh);
+
+            // Floating Pearl & Soft Slate 3D Spheres
+            const spheres = [];
+            const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
+            const pearlMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                roughness: 0.15,
+                metalness: 0.05,
+                clearcoat: 1.0
+            });
+            const accentSphereMat = new THREE.MeshPhysicalMaterial({
+                color: 0xc7d2fe,
+                roughness: 0.2,
+                metalness: 0.1,
+                clearcoat: 0.8
+            });
+
+            for (let i = 0; i < 24; i++) {
+                const isAccent = i % 4 === 0;
+                const mesh = new THREE.Mesh(sphereGeo, isAccent ? accentSphereMat : pearlMat);
+                const scale = Math.random() * 0.42 + 0.14;
+                mesh.scale.set(scale, scale, scale);
+
+                // Distribute around the viewport
+                const angle = (i / 24) * Math.PI * 2;
+                const radius = 6.2 + Math.random() * 5.5;
+                mesh.position.set(
+                    Math.cos(angle) * radius,
+                    (Math.random() - 0.5) * 14,
+                    (Math.random() - 0.5) * 8 - 2
+                );
+
+                sculptureGroup.add(mesh);
+                spheres.push({
+                    mesh: mesh,
+                    baseY: mesh.position.y,
+                    speed: 0.6 + Math.random() * 1.2,
+                    offset: Math.random() * Math.PI * 2
+                });
+            }
+
+            // Mouse & Touch Drag Interaction
+            let isDragging = false;
+            let previousPointer = { x: 0, y: 0 };
+            let targetRotation = { x: 0.2, y: 0.3 };
+            let pointerOffset = { x: 0, y: 0 };
+
+            // Mouse Events
+            window.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                previousPointer = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                const normX = (e.clientX / window.innerWidth) * 2 - 1;
+                const normY = (e.clientY / window.innerHeight) * 2 - 1;
+                pointerOffset.x = normX * 0.35;
+                pointerOffset.y = normY * 0.35;
+
+                if (isDragging) {
+                    const deltaX = e.clientX - previousPointer.x;
+                    const deltaY = e.clientY - previousPointer.y;
+                    targetRotation.y += deltaX * 0.007;
+                    targetRotation.x += deltaY * 0.007;
+                    previousPointer = { x: e.clientX, y: e.clientY };
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            // Mobile Touch Drag Events
+            window.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    previousPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) {
+                    const touch = e.touches[0];
+                    const normX = (touch.clientX / window.innerWidth) * 2 - 1;
+                    const normY = (touch.clientY / window.innerHeight) * 2 - 1;
+                    pointerOffset.x = normX * 0.3;
+                    pointerOffset.y = normY * 0.3;
+
+                    if (isDragging) {
+                        const deltaX = touch.clientX - previousPointer.x;
+                        const deltaY = touch.clientY - previousPointer.y;
+                        targetRotation.y += deltaX * 0.008;
+                        targetRotation.x += deltaY * 0.008;
+                        previousPointer = { x: touch.clientX, y: touch.clientY };
+                    }
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchend', () => {
+                isDragging = false;
+            });
+
+            // Responsive Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                // Adjust centerpiece scale slightly on smaller mobile screens
+                if (window.innerWidth < 640) {
+                    sculptureGroup.scale.set(0.78, 0.78, 0.78);
+                } else {
+                    sculptureGroup.scale.set(1, 1, 1);
+                }
+            });
+
+            if (window.innerWidth < 640) {
+                sculptureGroup.scale.set(0.78, 0.78, 0.78);
+            }
+
+            // Smooth Animation Loop
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsed = clock.getElapsedTime();
+
+                // Continuous gentle rotation
+                if (!isDragging) {
+                    targetRotation.y += 0.0035 * rotationMultiplier;
+                    targetRotation.x += 0.0012 * rotationMultiplier;
+                }
+
+                // Smooth damping towards target rotation + pointer parallax
+                sculptureGroup.rotation.y += ((targetRotation.y + pointerOffset.x) - sculptureGroup.rotation.y) * 0.06;
+                sculptureGroup.rotation.x += ((targetRotation.x + pointerOffset.y) - sculptureGroup.rotation.x) * 0.06;
+
+                // Orbit ring gentle wobble
+                ringMesh.rotation.z += 0.004 * rotationMultiplier;
+
+                // Float surrounding pearl spheres
+                spheres.forEach((item) => {
+                    item.mesh.position.y = item.baseY + Math.sin(elapsed * item.speed + item.offset) * 0.45;
+                });
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+        };
+    </script>
+</body>
+</html>
